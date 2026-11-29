@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite para um grupo no Geografia do Brasil</title>
+<meta name="description" content="Entre no grupo pelo app Geografia do Brasil.">
+<link rel="icon" href="../icon.png">
+<style>
+  :root { --primary: #59A0FF; --title: #114387; --text: #195099; --band: #FFD84A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #222; background: #f6f7f9; line-height: 1.6; }
+  header { background: var(--band); padding: 24px 16px; }
+  header .wrap { display: flex; align-items: center; gap: 16px; }
+  header img { width: 64px; height: 64px; border-radius: 14px; }
+  header h1 { margin: 0; color: var(--title); font-size: 1.6rem; line-height: 1.2; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  main { padding: 16px; }
+  main .wrap { background: #fff; border-radius: 12px; padding: 8px 24px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { color: var(--title); font-size: 1.2rem; margin-top: 1.6em; }
+  a { color: var(--primary); }
+  .button { display: inline-block; background: var(--primary); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; margin: 4px 8px 4px 0; }
+  footer { text-align: center; color: #777; font-size: .85rem; padding: 24px 16px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #15171a; color: #e6e6e6; }
+    main .wrap { background: #1f2226; box-shadow: none; }
+    h2 { color: #9cc3ff; }
+    a { color: #8ab8ff; }
+    footer { color: #999; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="../icon.png" alt=""><h1>Geografia do Brasil</h1></div></header>
+<main><div class="wrap">
+<h2 id="title">Convite para um grupo</h2>
+<p id="members"></p>
+<p>Código do grupo:</p>
+<p id="code" style="font-size:2rem;font-weight:700;letter-spacing:.2em;margin:0">—</p>
+<p><a class="button" id="open" href="#">Abrir no app</a></p>
+<p>Ainda não tem o app? Instale e depois toque no link de novo, ou abra o <strong>Placar</strong>, toque no nome do
+placar (<strong>Todo o Brasil ▾</strong>) e em <strong>Entrar ou criar grupo</strong>, e digite o código.</p>
+<p><a class="button" href="https://play.google.com/store/apps/details?id=br.com.rafaelforbeck.GeografiaDoBrasil">Google Play</a></p>
+<p><a href="../">← Geografia do Brasil</a></p>
+</div></main>
+<script>
+(function () {
+  var c = {"url":"https://kxyrknsbqmmawuxkywym.supabase.co","key":"sb_publishable_Bl6VL5ER8KM3-YRRWuiMSA_wquETmuE","appId":"geografia-brasil","scheme":"geografiabrasil","android":"intent://groups?code=CODE#Intent;scheme=geografiabrasil;package=br.com.rafaelforbeck.GeografiaDoBrasil;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dbr.com.rafaelforbeck.GeografiaDoBrasil;end"};
+  var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var el = function (id) { return document.getElementById(id); };
+  if (code.length === 6) el('code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+  var android = /Android/i.test(navigator.userAgent);
+  el('open').href = android ? c.android.replace('CODE', code) : c.scheme + '://groups?code=' + code;
+  if (!c.url || code.length !== 6) return;
+  fetch(c.url + '/rest/v1/rpc/group_preview', {
+    method: 'POST',
+    headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_app_id: c.appId, p_code: code })
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+    if (!g) { el('title').textContent = 'Grupo não encontrado'; el('members').textContent = 'Confira o código com quem convidou.'; return; }
+    el('title').textContent = 'Convite para o grupo “' + g.name + '”';
+    el('members').textContent = g.memberCount === 1 ? '1 membro' : g.memberCount + ' membros';
+  }).catch(function () {});
+})();
+</script>
+<footer>© 2026 Rafael Forbeck</footer>
+</body>
+</html>

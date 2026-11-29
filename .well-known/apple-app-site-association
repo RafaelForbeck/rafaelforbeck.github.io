@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "X779CWS3P4.br.com.rafaelforbeck.GeografiaDoBrasil",
+          "X779CWS3P4.br.com.rafaelforbeck.GeografiaDoBrasil.preview"
+        ],
+        "components": [
+          {
+            "/": "/geografia-brasil/grupo/*"
+          },
+          {
+            "/": "/geografia-brasil/grupo"
+          }
+        ]
+      }
+    ]
+  }
+}
