@@ -40,17 +40,39 @@
 <p><a class="button" id="open" href="#">Abrir no app</a></p>
 <p>Ainda não tem o app? Instale e depois toque no link de novo, ou abra o <strong>Placar</strong>, toque no nome do
 placar (<strong>Todo o Brasil ▾</strong>) e em <strong>Entrar ou criar grupo</strong>, e digite o código.</p>
-<p><a class="button" href="https://play.google.com/store/apps/details?id=br.com.rafaelforbeck.GeografiaDoBrasil">Google Play</a></p>
+<p><a class="button" data-os="android" href="https://play.google.com/store/apps/details?id=br.com.rafaelforbeck.GeografiaDoBrasil">Google Play</a> <a class="button" data-os="ios" href="https://apps.apple.com/app/geografia-do-brasil/id1540373243">App Store</a></p>
 <p><a href="../">← Geografia do Brasil</a></p>
 </div></main>
 <script>
 (function () {
-  var c = {"url":"https://kxyrknsbqmmawuxkywym.supabase.co","key":"sb_publishable_Bl6VL5ER8KM3-YRRWuiMSA_wquETmuE","appId":"geografia-brasil","scheme":"geografiabrasil","android":"intent://groups?code=CODE#Intent;scheme=geografiabrasil;package=br.com.rafaelforbeck.GeografiaDoBrasil;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dbr.com.rafaelforbeck.GeografiaDoBrasil;end"};
+  var os = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : null;
+  if (!os) return;
+  document.querySelectorAll('[data-os]').forEach(function (a) {
+    if (a.getAttribute('data-os') !== os) a.style.display = 'none';
+  });
+})();
+</script>
+<script>
+(function () {
+  var c = {"url":"https://kxyrknsbqmmawuxkywym.supabase.co","key":"sb_publishable_Bl6VL5ER8KM3-YRRWuiMSA_wquETmuE","appId":"geografia-brasil","scheme":"geografiabrasil","android":"intent://groups?code=CODE#Intent;scheme=geografiabrasil;package=br.com.rafaelforbeck.GeografiaDoBrasil;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dbr.com.rafaelforbeck.GeografiaDoBrasil;end","iosStore":"https://apps.apple.com/app/geografia-do-brasil/id1540373243"};
   var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var el = function (id) { return document.getElementById(id); };
   if (code.length === 6) el('code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
   var android = /Android/i.test(navigator.userAgent);
   el('open').href = android ? c.android.replace('CODE', code) : c.scheme + '://groups?code=' + code;
+  // iPhone sem o app: o esquema não abre nada; se a página continuar visível, leva à App Store
+  // (no Android, o intent já cai na Play Store sozinho).
+  if ((/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && c.iosStore) {
+    el('open').addEventListener('click', function () {
+      var left = false;
+      var onHide = function () { left = true; };
+      document.addEventListener('visibilitychange', onHide, { once: true });
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', onHide);
+        if (!left && !document.hidden) location.href = c.iosStore;
+      }, 1500);
+    });
+  }
   if (!c.url || code.length !== 6) return;
   fetch(c.url + '/rest/v1/rpc/group_preview', {
     method: 'POST',

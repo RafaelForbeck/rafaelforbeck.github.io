@@ -33,13 +33,22 @@
 <body>
 <header><div class="wrap"><img src="icon.png" alt=""><h1>Geografia do Brasil</h1></div></header>
 <main><div class="wrap">
-<h2>Baixe o app</h2><p><a class="button" href="https://play.google.com/store/apps/details?id=br.com.rafaelforbeck.GeografiaDoBrasil">Google Play</a></p>
+<h2>Baixe o app</h2><p><a class="button" data-os="android" href="https://play.google.com/store/apps/details?id=br.com.rafaelforbeck.GeografiaDoBrasil">Google Play</a> <a class="button" data-os="ios" href="https://apps.apple.com/app/geografia-do-brasil/id1540373243">App Store</a></p>
 <h2>Suporte</h2>
 <p>Dúvidas, problemas ou sugestões: <a href="mailto:rafaelforbeck@gmail.com?subject=Geografia%20do%20Brasil%20%E2%80%93%20suporte">rafaelforbeck@gmail.com</a>.
 Se puder, informe o <strong>código do jogador</strong>, que aparece em <strong>Opções › Informações</strong> no app.</p>
 <h2>Privacidade</h2>
 <p><a href="politica-de-privacidade/">Política de privacidade</a></p>
 </div></main>
+<script>
+(function () {
+  var os = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : null;
+  if (!os) return;
+  document.querySelectorAll('[data-os]').forEach(function (a) {
+    if (a.getAttribute('data-os') !== os) a.style.display = 'none';
+  });
+})();
+</script>
 <footer>© 2026 Rafael Forbeck</footer>
 </body>
 </html>
