@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Convite — Vector Race</title>
+<meta property="og:title" content="Vem correr no Vector Race!">
+<meta property="og:description" content="Toque para abrir o convite no jogo.">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+    background: radial-gradient(circle at 50% 35%, #003c3e, #000 75%); color: #fff;
+    font: italic bold 18px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center;
+  }
+  main { width: 100%; max-width: 460px; padding: 32px 24px; background: rgba(0,0,0,.75); border: 3px solid #fff; border-radius: 20px; }
+  .game { color: #d8ff00; margin: 0; }
+  h1 { color: #cbf6ff; font-size: 28px; line-height: 1.2; margin: 8px 0 16px; }
+  .code { color: #19f0f0; font-size: 44px; letter-spacing: 5px; margin: 4px 0 24px; user-select: all; }
+  .label, .note { color: #b4b4b4; margin: 0; font-size: 16px; }
+  .note { margin-top: 20px; }
+  a.open { display: block; padding: 18px; border: 3px solid #39ff99; border-radius: 14px; color: #39ff99; text-decoration: none; font-size: 22px; }
+  a.open:focus-visible, a.open:active { background: #39ff99; color: #000; outline: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="game">Vector Race</p>
+  <h1 id="title">Convite</h1>
+  <p id="text">Este link não tem um convite válido. Peça outro para quem mandou.</p>
+  <div id="invite" hidden>
+    <p class="label">Código</p>
+    <p class="code" id="code"></p>
+    <a class="open" id="open" hidden>Abrir no Vector Race</a>
+    <p class="note" id="note"></p>
+  </div>
+</main>
+<script>
+  // Link do jogo na Play Store. Vazio enquanto o jogo não estiver publicado.
+  var PLAY_STORE = "";
+  var PACKAGE = "br.com.rafaelforbeck.VectorRace";
+
+  var query = new URLSearchParams(location.search);
+  var kind = query.has("grupo") ? "grupo" : "amigo";
+  var code = (query.get(kind) || "").toUpperCase();
+  var byId = function (id) { return document.getElementById(id); };
+
+  if (/^[A-Z0-9]{6}$/.test(code)) {
+    var friend = kind === "amigo";
+    byId("title").textContent = friend ? "Vem correr comigo!" : "Entre no meu grupo!";
+    byId("text").textContent = friend
+      ? "Adicione o seu amigo e corra contra o fantasma dele."
+      : "Corra contra os fantasmas de todo mundo do grupo.";
+    byId("code").textContent = code;
+    byId("invite").hidden = false;
+    var manual = "Com o jogo instalado, dá para usar o código em Amigos e grupos.";
+    if (/Android/i.test(navigator.userAgent)) {
+      // Sem o jogo instalado, o navegador volta para esta página com ?sem_app=1.
+      var back = location.origin + location.pathname + "?" + kind + "=" + code + "&sem_app=1";
+      byId("open").href = "intent://" + kind + "/" + code + "#Intent;scheme=vectorrace;package=" + PACKAGE
+        + ";S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
+      byId("open").hidden = false;
+      if (query.has("sem_app")) {
+        byId("note").textContent = PLAY_STORE
+          ? "O jogo não está instalado. Instale e toque no convite de novo."
+          : "O jogo não está instalado neste aparelho.";
+        if (PLAY_STORE) {
+          byId("open").href = PLAY_STORE;
+          byId("open").textContent = "Instalar o Vector Race";
+        }
+      } else {
+        byId("note").textContent = manual;
+      }
+    } else {
+      byId("note").textContent = "Abra este link no celular Android que tem o jogo. " + manual;
+    }
+  }
+</script>
+</body>
+</html>
