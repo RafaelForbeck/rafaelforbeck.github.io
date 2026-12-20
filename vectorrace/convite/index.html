@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Convite — Vector Race</title>
-<meta property="og:title" content="Vem correr no Vector Race!">
-<meta property="og:description" content="Toque para abrir o convite no jogo.">
+<meta property="og:title" content="Vector Race">
+<meta property="og:description" content="Vem correr comigo! · Come race me!">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -32,7 +32,7 @@
   <h1 id="title">Convite</h1>
   <p id="text">Este link não tem um convite válido. Peça outro para quem mandou.</p>
   <div id="invite" hidden>
-    <p class="label">Código</p>
+    <p class="label" id="label">Código</p>
     <p class="code" id="code"></p>
     <a class="open" id="open" hidden>Abrir no Vector Race</a>
     <p class="note" id="note"></p>
@@ -43,20 +43,54 @@
   var PLAY_STORE = "";
   var PACKAGE = "br.com.rafaelforbeck.VectorRace";
 
+  // Textos nos dois idiomas: português se o navegador estiver em português, senão inglês.
+  var TEXTS = {
+    pt: {
+      page: "Convite — Vector Race", invite: "Convite",
+      invalid: "Este link não tem um convite válido. Peça outro para quem mandou.",
+      code: "Código", open: "Abrir no Vector Race", install: "Instalar o Vector Race",
+      friendTitle: "Vem correr comigo!", groupTitle: "Entre no meu grupo!",
+      friendText: "Adicione o seu amigo e corra contra o fantasma dele.",
+      groupText: "Corra contra os fantasmas de todo mundo do grupo.",
+      manual: "Com o jogo instalado, dá para usar o código em Amigos e grupos.",
+      installFirst: "O jogo não está instalado. Instale e toque no convite de novo.",
+      missing: "O jogo não está instalado neste aparelho.",
+      elsewhere: "Abra este link no celular Android que tem o jogo."
+    },
+    en: {
+      page: "Invite — Vector Race", invite: "Invite",
+      invalid: "This link has no valid invite. Ask for a new one from whoever sent it.",
+      code: "Code", open: "Open in Vector Race", install: "Install Vector Race",
+      friendTitle: "Come race me!", groupTitle: "Join my group!",
+      friendText: "Add your friend and race against their ghost.",
+      groupText: "Race against the ghosts of everyone in the group.",
+      manual: "With the game installed, you can use the code in Friends and groups.",
+      installFirst: "The game is not installed. Install it and tap the invite again.",
+      missing: "The game is not installed on this device.",
+      elsewhere: "Open this link on the Android phone that has the game."
+    }
+  };
+  var language = /^pt/i.test(navigator.language || "") ? "pt" : "en";
+  var T = TEXTS[language];
+
   var query = new URLSearchParams(location.search);
   var kind = query.has("grupo") ? "grupo" : "amigo";
   var code = (query.get(kind) || "").toUpperCase();
   var byId = function (id) { return document.getElementById(id); };
 
+  document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
+  document.title = T.page;
+  byId("title").textContent = T.invite;
+  byId("text").textContent = T.invalid;
+  byId("label").textContent = T.code;
+  byId("open").textContent = T.open;
+
   if (/^[A-Z0-9]{6}$/.test(code)) {
     var friend = kind === "amigo";
-    byId("title").textContent = friend ? "Vem correr comigo!" : "Entre no meu grupo!";
-    byId("text").textContent = friend
-      ? "Adicione o seu amigo e corra contra o fantasma dele."
-      : "Corra contra os fantasmas de todo mundo do grupo.";
+    byId("title").textContent = friend ? T.friendTitle : T.groupTitle;
+    byId("text").textContent = friend ? T.friendText : T.groupText;
     byId("code").textContent = code;
     byId("invite").hidden = false;
-    var manual = "Com o jogo instalado, dá para usar o código em Amigos e grupos.";
     if (/Android/i.test(navigator.userAgent)) {
       // Sem o jogo instalado, o navegador volta para esta página com ?sem_app=1.
       var back = location.origin + location.pathname + "?" + kind + "=" + code + "&sem_app=1";
@@ -64,18 +98,16 @@
         + ";S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
       byId("open").hidden = false;
       if (query.has("sem_app")) {
-        byId("note").textContent = PLAY_STORE
-          ? "O jogo não está instalado. Instale e toque no convite de novo."
-          : "O jogo não está instalado neste aparelho.";
+        byId("note").textContent = PLAY_STORE ? T.installFirst : T.missing;
         if (PLAY_STORE) {
           byId("open").href = PLAY_STORE;
-          byId("open").textContent = "Instalar o Vector Race";
+          byId("open").textContent = T.install;
         }
       } else {
-        byId("note").textContent = manual;
+        byId("note").textContent = T.manual;
       }
     } else {
-      byId("note").textContent = "Abra este link no celular Android que tem o jogo. " + manual;
+      byId("note").textContent = T.elsewhere + " " + T.manual;
     }
   }
 </script>
